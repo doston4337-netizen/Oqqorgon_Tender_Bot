@@ -1,5 +1,4 @@
 
-
 import os
 import json
 import requests
@@ -23,6 +22,9 @@ TRANSLATIONS = {
     "мебель": "mebel", "стол": "stol", "стул": "stul", "шкаф": "shkaf",
     "компьютер": "kompyuter", "ноутбук": "noutbuk", "принтер": "printer",
     "офис": "ofis", "бумаг": "qog'oz", "канцеляр": "kanselyariya",
+    "продукт": "mahsulot", "молоко": "sut", "хлеб": "non",
+    "масло": "yog'", "сахар": "shakar", "мука": "un",
+    "одежд": "kiyim", "обувь": "poyabzal", "топлив": "yoqilg'i",
     "ао ": "AJ ", "ооо ": "MChJ ", "мп ": "MP ",
     "г ": "sh.", "ул.": "ko'ch.", "обл.": "vil.",
 }
@@ -44,13 +46,17 @@ BROKER_FEE = 0.02
 PROFIT = 0.15
 
 # ═══════════════════════════════════════════════════════════
-# 🎯 KALIT SO'ZLAR
+# 🎯 KALIT SO'ZLAR (KENGAYTIRILGAN)
 # ═══════════════════════════════════════════════════════════
 KEYWORDS = [
     "gips", "sement", "mebel", "stol", "stul", "kompyuter",
-    "noutbuk", "printer", "ofis", "qog'oz", "kanselyariya",
+    "noutbuk", "printer", "ofis", "qog'oz", "mahsulot",
+    "non", "sut", "yog'", "shakar", "un", "kiyim", "poyabzal",
+    "dori", "maska", "qo'lqop", "tozalash", "sovun",
     "гипс", "цемент", "мебель", "стол", "стул", "шкаф",
-    "компьютер", "ноутбук", "принтер", "офис", "бумаг", "канцеляр"
+    "компьютер", "ноутбук", "принтер", "офис", "бумаг",
+    "продукт", "молоко", "хлеб", "масло", "сахар", "мука",
+    "одежд", "обувь", "топлив", "медицин"
 ]
 
 # ═══════════════════════════════════════════════════════════
@@ -89,53 +95,6 @@ def calc_rating(price, market):
     if percent >= 12: return 3
     if percent >= 5: return 2
     return 1
-
-# ═══════════════════════════════════════════════════════════
-# 📊 STATISTIKA
-# ═══════════════════════════════════════════════════════════
-def load_statistics():
-    try:
-        with open("data/statistics.json", "r", encoding="utf-8") as f:
-            return json.load(f)
-    except:
-        return {
-            "total_participated": 0,
-            "total_won": 0,
-            "total_lost": 0,
-            "total_profit": 0,
-            "total_expenses": 0,
-            "lots": []
-        }
-
-def save_statistics(stats):
-    os.makedirs("data", exist_ok=True)
-    with open("data/statistics.json", "w", encoding="utf-8") as f:
-        json.dump(stats, f, ensure_ascii=False, indent=2)
-
-def add_participated_lot(lot):
-    stats = load_statistics()
-    stats["total_participated"] += 1
-    
-    price = lot["price"]
-    vat = price * VAT_RATE
-    commission = price * COMMISSION_RATE
-    guarantee = price * GUARANTEE_RATE
-    broker = price * BROKER_FEE
-    total_expenses = vat + commission + guarantee + broker + LOGISTICS
-    
-    stats["total_expenses"] += total_expenses
-    
-    stats["lots"].append({
-        "id": lot["id"],
-        "title": lot["title_uz"],
-        "price": price,
-        "expenses": total_expenses,
-        "result": "pending",
-        "date": datetime.now(UZBEK_TZ).strftime("%Y-%m-%d %H:%M:%S")
-    })
-    
-    save_statistics(stats)
-    return stats
 
 # ═══════════════════════════════════════════════════════════
 # 🌐 SAYTDAN LOT O'QISH
@@ -301,45 +260,6 @@ def format_lot(lot):
     return msg
 
 # ═══════════════════════════════════════════════════════════
-# 🎯 BOSHLANG'ICH MASLAHATLAR
-# ═══════════════════════════════════════════════════════════
-def get_beginner_tips():
-    return """
-📚 <b>BOSHLANG'ICH MASLAHATLAR:</b>
-
-1️⃣ <b>Kichik lotlardan boshlang</b>
-   - 2-10 mln so'mlik lotlar
-   - Tajriba orttiring
-   - Xatolardan o'rganing
-
-2️⃣ <b>Hujjatlarni tayyorlang</b>
-   - ERI (Elektron raqamli imzo)
-   - YATT guvohnomasi
-   - Bank hisob raqami
-   - Sifat sertifikatlari
-
-3️⃣ <b>Zakalatni hisoblang</b>
-   - Lot narxining 5%
-   - Yutmasangiz qaytadi
-   - 2 mln bilan 4 ta lotda ishtirok
-
-4️⃣ <b>Bozor narxini tekshiring</b>
-   - Mahalliy ishlab chiqaruvchilar
-   - Raqobatchilar narxlari
-   - Foyda marjasini hisoblang
-
-5️⃣ <b>684-qonunga rioya qiling</b>
-   - Faqat haqiqiy hujjatlar
-   - Muddatni buzmaslik
-   - Shartnomani bajarmaslik = qora ro'yxat
-
-6️⃣ <b>Statistikani kuzating</b>
-   - Qancha lotda qatnashdingiz
-   - Qanchasida yutdingiz
-   - Qancha foyda/qarzdorlik
-"""
-
-# ═══════════════════════════════════════════════════════════
 # 🚀 ASOSIY DASTUR
 # ═══════════════════════════════════════════════════════════
 def main():
@@ -349,16 +269,14 @@ def main():
     print(f"💰 Byudjet: {MAX_BUDGET:,} so'm")
     print("=" * 60)
     
-    # Boshlash xabari
     send_msg(
         f"🤖 <b>EKSPERT TENDER BOT</b>\n\n"
         f"🕐 Vaqt: {now_uz} (Toshkent)\n"
         f"💰 Byudjet: {MAX_BUDGET:,} so'm\n"
-        f"🌐 Saytlar tekshirilmoqda...\n\n"
+        f"🔍 Kengaytirilgan qidiruv...\n\n"
         f"⏳ Kutilmoqda..."
     )
     
-    # Lotlarni yig'ish
     lots = scrape_uzex()
     print(f"\n📦 Jami: {len(lots)} ta lot")
     
@@ -371,15 +289,8 @@ def main():
         )
         return
     
-    # JSON ga saqlash
     save_to_json(lots)
     
-    # Statistikaga qo'shish
-    stats = load_statistics()
-    for lot in lots[:5]:
-        add_participated_lot(lot)
-    
-    # Eng yaxshi lotlarni yuborish
     best = [l for l in lots if calc_rating(l["price"], l["price"] * 1.3) >= 4]
     best.sort(key=lambda x: x["price"] * 0.3, reverse=True)
     
@@ -395,32 +306,10 @@ def main():
         msg += f"\n🕐 {now_uz} (Toshkent)"
         send_msg(msg)
     
-    # Batafsil hisobot (faqat birinchi 3 lot)
     for lot in lots[:3]:
         msg = format_lot(lot)
         send_msg(msg)
         time.sleep(2)
-    
-    # Boshlang'ich maslahatlar (faqat birinchi marta)
-    if stats["total_participated"] <= 5:
-        send_msg(get_beginner_tips())
-    
-    # Statistika hisoboti
-    stats = load_statistics()
-    stats_msg = f"""
-📊 <b>STATISTIKA HISOBOTI:</b>
-
-🔢 Jami qatnashgan lotlar: {stats['total_participated']}
-✅ Yutilgan: {stats['total_won']}
-❌ Yutqazilgan: {stats['total_lost']}
-⏳ Kutilmoqda: {stats['total_participated'] - stats['total_won'] - stats['total_lost']}
-
-💰 Jami xarajatlar: {stats['total_expenses']:,.0f} so'm
-📈 Jami foyda: {stats['total_profit']:,.0f} so'm
-
-🕐 {now_uz} (Toshkent)
-"""
-    send_msg(stats_msg)
     
     print("\n✅ BOT TUGATDI")
 
