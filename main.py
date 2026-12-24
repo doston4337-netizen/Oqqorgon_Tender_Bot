@@ -1,5 +1,6 @@
 
 import os
+import json
 import requests
 from bs4 import BeautifulSoup
 import time
@@ -7,9 +8,10 @@ from datetime import datetime
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = os.getenv("ADMIN_ID")
-MAX_BUDGET = int(os.getenv("MAX_BUDGET", "5000000"))
+MAX_BUDGET = int(os.getenv("MAX_BUDGET", "100000000"))
 
-KEYWORDS = ["gips", "sement", "mebel", "stol", "stul", "kompyuter", "noutbuk", "printer", "monitor", "shkaf"]
+KEYWORDS = ["gips", "sement", "mebel", "stol", "stul", "kompyuter", "noutbuk", "printer", "monitor", "shkaf",
+            "гипс", "цемент", "мебель", "стол", "стул", "компьютер", "ноутбук", "принтер"]
 
 VAT_RATE = 0.12
 COMMISSION_RATE = 0.015
@@ -18,101 +20,23 @@ LOGISTICS = 300000
 BROKER_FEE = 0.02
 PROFIT = 0.15
 
-# ═══════════════════════════════════════════════════════════
-# 📖 RUSCHA-O'ZBEKCHA TARJIMA
-# ═══════════════════════════════════════════════════════════
-TRANSLATIONS = {
-    "гипс": "gips", "цемент": "sement", "бетон": "beton",
-    "мебель": "mebel", "стол": "stol", "стул": "stul", "шкаф": "shkaf",
-    "компьютер": "kompyuter", "ноутбук": "noutbuk", "принтер": "printer", "монитор": "monitor",
-    "портландцемент": "portlandsement", "тампонажный": "tamponaj",
-}
+def send_msg(text):
+    url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
+    data = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML"}
+    r = requests.post(url, data=data, timeout=10)
+    print("Telegram:", r.status_code)
 
-def translate_title(title):
-    """Ruscha nomni o'zbekchaga tarjima qilish"""
-    title_lower = title.lower()
-    for ru, uz in TRANSLATIONS.items():
-        if ru in title_lower:
-            title = title_lower.replace(ru, uz)
-    return title.title()
+def get_price(text):
+    try:
+        clean = text.replace(",", ".").replace(" ", "")
+        return float(clean.split(".")[0])
+    except:
+        return 0
 
-# ═══════════════════════════════════════════════════════════
-# 🏭 MAHALLIY ISHLAB CHIQARUVCHILAR BAZASI
-# ═══════════════════════════════════════════════════════════
-PRODUCERS = {
-    "sement": [
-        {"name": "Qizilqumsement AJ", "address": "Navoiy vil., Konimex tumani", "phone": "+99879-222-11-00"},
-        {"name": "Akhangaransement", "address": "Toshkent vil., Ohangaron sh.", "phone": "+99867-555-44-33"},
-        {"name": "Samarqandsement", "address": "Samarqand vil., Kattaqo'rg'on", "phone": "+99866-123-45-67"},
-    ],
-    "gips": [
-        {"name": "Farg'ona Gips MChJ", "address": "Farg'ona sh., Sanoat zonasi 5", "phone": "+99873-222-33-44"},
-        {"name": "Toshkent Qurilish Materiallari", "address": "Toshkent sh., Sergeli tumani", "phone": "+99871-234-56-78"},
-    ],
-    "mebel": [
-        {"name": "Farg'ona Mebel Fabrikasi", "address": "Farg'ona sh., Bunyodkor ko'chasi 15", "phone": "+99873-333-22-11"},
-        {"name": "Toshkent Mebel", "address": "Toshkent sh., Yunusobod tumani", "phone": "+99871-444-55-66"},
-    ],
-    "kompyuter": [
-        {"name": "Kompyuter Import MChJ", "address": "Toshkent sh., Amir Temur ko'chasi 108", "phone": "+99871-200-30-40"},
-        {"name": "Texno Market", "address": "Toshkent sh., Chilonzor 5-kvartal", "phone": "+99871-250-60-70"},
-    ],
-}
-
-def get_producers(title):
-    """Lot turiga mos ishlab chiqaruvchilarni topish"""
-    title_lower = title.lower()
-    for keyword, producers in PRODUCERS.items():
-        if keyword in title_lower:
-            return producers
-    return []
-
-# ═══════════════════════════════════════════════════════════
-# 📋 HUJJATLAR CHECKLIST'I
-# ═══════════════════════════════════════════════════════════
-def get_documents(title):
-    """Kerakli hujjatlar ro'yxati"""
-    title_lower = title.lower()
-    docs = [
-        "ERI (Elektron raqamli imzo)",
-        "YATT/Yuridik shaxs guvohnomasi",
-        "Bank hisob raqami",
-        "Zakalat to'lovi (5%)",
-    ]
-    
-    if "sement" in title_lower or "gips" in title_lower or "beton" in title_lower:
-        docs.extend([
-            "Sifat pasporti (GOST/TU)",
-            "Ishlab chiqaruvchi sertifikati",
-            "Laboratoriya tekshiruv natijasi",
-        ])
-    elif "mebel" in title_lower or "stol" in title_lower or "stul" in title_lower:
-        docs.extend([
-            "Sifat sertifikati",
-            "O'lchov va texnik xususiyatlar",
-            "Kelib chiqish hujjati",
-            "Yong'inga qarshilik sertifikati",
-        ])
-    elif "kompyuter" in title_lower or "noutbuk" in title_lower or "printer" in title_lower:
-        docs.extend([
-            "O'zbekiston standarti sertifikati",
-            "Rasmiy kafolat xati",
-            "Texnik pasport",
-            "Import hujjatlari (agar chet eldan)",
-        ])
-    
-    return docs
-
-# ═══════════════════════════════════════════════════════════
-# ⭐ REYTING TIZIMI
-# ═══════════════════════════════════════════════════════════
 def calculate_rating(price, market_price):
-    """Foydalilik reytingi (1-5 yulduz)"""
     if price <= 0 or market_price <= 0:
         return 1
-    
     profit_percent = ((market_price - price) / price) * 100
-    
     if profit_percent >= 30:
         return 5
     elif profit_percent >= 20:
@@ -124,37 +48,10 @@ def calculate_rating(price, market_price):
     else:
         return 1
 
-def get_stars(rating):
-    """Yulduzchalar"""
-    return "⭐" * rating + "☆" * (5 - rating)
-
-# ═══════════════════════════════════════════════════════════
-# 💰 NARXNI O'QISH
-# ═══════════════════════════════════════════════════════════
-def get_price(text):
-    try:
-        clean = text.replace(",", ".").replace(" ", "")
-        return float(clean.split(".")[0])
-    except:
-        return 0
-
-# ═══════════════════════════════════════════════════════════
-# 📡 TELEGRAM
-# ═══════════════════════════════════════════════════════════
-def send_msg(text):
-    url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
-    data = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML"}
-    r = requests.post(url, data=data, timeout=10)
-    print("Telegram:", r.status_code)
-
-# ═══════════════════════════════════════════════════════════
-# 🔍 SAYTDAN LOTLARNI O'QISH
-# ═══════════════════════════════════════════════════════════
 def check_uzex():
     print("UzEx tekshirilmoqda...")
     headers = {"User-Agent": "Mozilla/5.0"}
     r = requests.get("https://uzex.uz/Trade/OffersSumNew", headers=headers, timeout=20)
-    print("Sayt:", r.status_code)
     
     if r.status_code != 200:
         return []
@@ -175,16 +72,9 @@ def check_uzex():
             continue
         
         title = link.get_text(strip=True)
-        title_lower = title.lower()
-        
-        # Faqat kerakli kalit so'zlar
-        if not any(kw in title_lower for kw in KEYWORDS + ["гипс", "цемент", "мебель", "стол", "стул", "компьютер", "ноутбук", "принтер"]):
-            continue
-        
         price = get_price(cells[5].get_text())
         
-        # Byudjet filtri
-        if price > MAX_BUDGET or price <= 0:
+        if price <= 0 or price > MAX_BUDGET:
             continue
         
         location = cells[7].get_text(strip=True)[:100]
@@ -193,125 +83,75 @@ def check_uzex():
         href = link.get("href", "")
         full_url = "https://uzex.uz" + href if href.startswith("/") else href
         
-        # O'zbekcha tarjima
-        uz_title = translate_title(title)
+        market_price = price * 1.3
+        rating = calculate_rating(price, market_price)
         
         lots.append({
-            "num": lot_num,
-            "title_ru": title,
-            "title_uz": uz_title,
+            "id": lot_num,
+            "title": title,
             "price": price,
+            "market_price": market_price,
             "location": location,
             "date": date_text,
-            "url": full_url
+            "url": full_url,
+            "rating": rating,
+            "profit_percent": ((market_price - price) / price) * 100
         })
-        print("Topildi:", uz_title[:50])
     
-    return lots[:5]
+    return lots
 
-# ═══════════════════════════════════════════════════════════
-# 📊 TO'LIQ EKSPERT HISOBOT
-# ═══════════════════════════════════════════════════════════
-def main():
-    print("Bot ishga tushdi:", datetime.now())
-    send_msg("🤖 <b>EKSPERT TENDER BOT ishga tushdi!</b>\n\n⏳ Tekshirilmoqda...")
+def save_to_json(lots):
+    """Lotlarni JSON faylga saqlash"""
+    data = {
+        "lots": lots,
+        "last_updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "total_scanned": len(lots)
+    }
     
-    lots = check_uzex()
-    print("Jami:", len(lots), "ta lot")
+    with open("data/lots.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
     
-    if not lots:
-        send_msg("✅ <b>Tekshiruv tugadi</b>\n\nByudjetingizga mos lotlar topilmadi.\n\n⏰ 30 daqiqadan keyin qayta tekshiraman.")
+    print(f"✅ {len(lots)} ta lot saqlandi")
+
+def send_best_lots(lots):
+    """Faqat eng yaxshi lotlarni (4-5 yulduz) yuborish"""
+    best_lots = [lot for lot in lots if lot["rating"] >= 4]
+    best_lots.sort(key=lambda x: x["rating"], reverse=True)
+    
+    if not best_lots:
+        send_msg("⚠️ Hozircha 4-5 yulduzli lotlar yo'q")
         return
     
-    for lot in lots:
-        price = lot["price"]
-        
-        # Xarajatlar
-        vat = price * VAT_RATE
-        comm = price * COMMISSION_RATE
-        guar = price * GUARANTEE_RATE
-        broker = price * BROKER_FEE
-        total_expenses = vat + comm + guar + broker + LOGISTICS
-        
-        # Bozor narxi (taxminan +30%)
-        market_price = price * 1.3
-        
-        # Reyting
-        rating = calculate_rating(price, market_price)
-        stars = get_stars(rating)
-        
-        # Maksimal taklif
-        max_bid = market_price - total_expenses - (market_price * PROFIT)
-        profit_amount = market_price - max_bid - total_expenses
-        
-        # Tavsiya
-        if rating >= 4 and price <= MAX_BUDGET:
-            recommendation = "🟢 KIRISH TAVSIYA QILINADI"
-        elif rating >= 3:
-            recommendation = "🟡 KO'RIB CHIQISH MUMKIN"
-        else:
-            recommendation = "🔴 TAVSIYA QILINMAYDI"
-        
-        # Ishlab chiqaruvchilar
-        producers = get_producers(lot["title_uz"].lower())
-        producers_text = ""
-        if producers:
-            producers_text = "\n🏭 <b>MAHALLIY ISHLAB CHIQARUVCHILAR:</b>\n"
-            for i, p in enumerate(producers, 1):
-                producers_text += f"{i}. <b>{p['name']}</b>\n   📍 {p['address']}\n   📞 {p['phone']}\n"
-        
-        # Hujjatlar
-        docs = get_documents(lot["title_uz"].lower())
-        docs_text = "\n📋 <b>KERAKLI HUJJATLAR:</b>\n" + "\n".join(["• " + d for d in docs])
-        
-        # To'liq xabar
-        msg = f"""
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-{recommendation}
-{stars} Reyting: {rating}/5
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    msg = f"🏆 <b>ENG YAXSHI LOTLAR ({len(best_lots)} ta)</b>\n\n"
+    
+    for i, lot in enumerate(best_lots[:5], 1):
+        stars = "⭐" * lot["rating"]
+        msg += f"{i}. {stars} <b>{lot['title'][:60]}</b>\n"
+        msg += f"   💰 {lot['price']:,.0f} so'm\n"
+        msg += f"   📈 Foyda: {lot['profit_percent']:.1f}%\n"
+        msg += f"   📍 {lot['location'][:50]}\n"
+        msg += f"   🔗 <a href='{lot['url']}'>Batafsil</a>\n\n"
+    
+    send_msg(msg)
 
-📦 <b>LOT MA'LUMOTLARI:</b>
-🔢 Lot raqami: {lot['num']}
-📝 Nomi: {lot['title_uz'][:100]}
-💰 Tender narxi: {price:,.0f} so'm
-📍 Manzil: {lot['location']}
-📅 Sana: {lot['date']}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📊 <b>BARCHA XARAJATLAR:</b>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🧾 QQS (12%): {vat:,.0f} so'm
-🏦 Komissiya (1.5%): {comm:,.0f} so'm
-🔒 Kafolat (5%): {guar:,.0f} so'm
-🤝 Vositachilik (2%): {broker:,.0f} so'm
-🚚 Logistika: {LOGISTICS:,.0f} so'm
-💸 <b>JAMI XARAJAT:</b> {total_expenses:,.0f} so'm
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-💡 <b>EKSPERT TAVSIYASI:</b>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📈 Bozor narxi: {market_price:,.0f} so'm
-💵 <b>Maksimal taklif:</b> {max_bid:,.0f} so'm
-🎯 <b>Sof foyda:</b> {profit_amount:,.0f} so'm
-{producers_text}{docs_text}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚖️ <b>684-SON QONUN TALABLARI:</b>
-• Faqat haqiqiy hujjatlar topshiring
-• Muddatni buzmaslik shart
-• G'olib bo'lsangiz — shartnoma imzolash majburiy
-• Buzgan holda — qora ro'yxat + jarima
-
-🔗 <a href='{lot['url']}'>Lotga o'tish</a>
-
-⚠️ <i>Yakuniy qaror — ishtirokchining mas'uliyatida</i>
-"""
-        
-        send_msg(msg)
-        time.sleep(2)
+def main():
+    print("Bot ishga tushdi:", datetime.now())
+    send_msg("🤖 <b>Bot ishga tushdi!</b>\n\n⏳ Lotlar tekshirilmoqda...")
+    
+    lots = check_uzex()
+    print(f"Jami: {len(lots)} ta lot topildi")
+    
+    if not lots:
+        send_msg("✅ Lotlar topilmadi. 30 daqiqadan keyin qayta tekshiraman.")
+        return
+    
+    # JSON ga saqlash
+    save_to_json(lots)
+    
+    # Eng yaxshi lotlarni yuborish
+    send_best_lots(lots)
     
     print("Bot tugadi!")
 
 if __name__ == "__main__":
-    main()    
+    main()
