@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oqqqorgon Tender Bot - Eng Yaxshi Lotlar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 Oqqqorgon Tender Bot</h1>
+            <p>Eng yaxshi tender lotlari - avtomatik tahlil</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>📊 Jami lotlar</h3>
+                <p id="total-lots">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>⭐ Eng yaxshi</h3>
+                <p id="best-lots">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>🕐 Oxirgi yangilash</h3>
+                <p id="last-update">-</p>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <button onclick="filterLots('all')">Barchasi</button>
+            <button onclick="filterLots(5)">⭐⭐⭐⭐⭐</button>
+            <button onclick="filterLots(4)">⭐⭐⭐⭐</button>
+            <button onclick="filterLots(3)">⭐⭐⭐</button>
+        </div>
+        
+        <div id="lots-container" class="lots-grid">
+            <!-- Lotlar shu yerga yuklanadi -->
+        </div>
+    </div>
+    
+    <script>
+        let allLots = [];
+        
+        async function loadLots() {
+            try {
+                const response = await fetch('data/lots.json');
+                const data = await response.json();
+                allLots = data.lots;
+                
+                document.getElementById('total-lots').textContent = data.total_scanned;
+                document.getElementById('last-update').textContent = data.last_updated;
+                
+                const bestLots = allLots.filter(l => l.rating >= 4).length;
+                document.getElementById('best-lots').textContent = bestLots;
+                
+                displayLots(allLots);
+            } catch (error) {
+                console.error('Xatolik:', error);
+            }
+        }
+        
+        function displayLots(lots) {
+            const container = document.getElementById('lots-container');
+            container.innerHTML = '';
+            
+            if (lots.length === 0) {
+                container.innerHTML = '<p class="no-lots">Lotlar topilmadi</p>';
+                return;
+            }
+            
+            lots.sort((a, b) => b.rating - a.rating);
+            
+            lots.forEach(lot => {
+                const stars = '⭐'.repeat(lot.rating);
+                const card = document.createElement('div');
+                card.className = 'lot-card';
+                card.innerHTML = `
+                    <div class="lot-header">
+                        <span class="rating">${stars}</span>
+                        <span class="lot-id">#${lot.id}</span>
+                    </div>
+                    <h3>${lot.title}</h3>
+                    <div class="lot-info">
+                        <div class="price">
+                            <span class="label">Tender narxi:</span>
+                            <span class="value">${lot.price.toLocaleString()} so'm</span>
+                        </div>
+                        <div class="profit">
+                            <span class="label">Foyda:</span>
+                            <span class="value">${lot.profit_percent.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <div class="location">📍 ${lot.location}</div>
+                    <div class="date">📅 ${lot.date}</div>
+                    <a href="${lot.url}" target="_blank" class="btn">Batafsil ko'rish</a>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function filterLots(rating) {
+            if (rating === 'all') {
+                displayLots(allLots);
+            } else {
+                const filtered = allLots.filter(l => l.rating === rating);
+                displayLots(filtered);
+            }
+        }
+        
+        loadLots();
+    </script>
+</body>
+</html>
