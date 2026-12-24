@@ -1,4 +1,3 @@
-
 import os
 import json
 import requests
@@ -11,25 +10,52 @@ from datetime import datetime, timedelta, timezone
 # ═══════════════════════════════════════════════════════════
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = os.getenv("ADMIN_ID")
-MAX_BUDGET = int(os.getenv("MAX_BUDGET", "50000000"))
+MAX_BUDGET = int(os.getenv("MAX_BUDGET", "7000000")) # 7 million
 UZBEK_TZ = timezone(timedelta(hours=5))
 
 # ═══════════════════════════════════════════════════════════
-# 📖 TARJIMA LUG'ATI
+# 📖 KENGAYTIRILGAN TARJIMA LUG'ATI
 # ═══════════════════════════════════════════════════════════
 TRANSLATIONS = {
-    "гипс": "gips", "цемент": "sement", "бетон": "beton",
-    "мебель": "mebel", "стол": "stol", "стул": "stul", "шкаф": "shkaf",
-    "компьютер": "kompyuter", "ноутбук": "noutbuk", "принтер": "printer",
-    "офис": "ofis", "бумаг": "qog'oz", "канцеляр": "kanselyariya",
-    "продукт": "mahsulot", "молоко": "sut", "хлеб": "non",
-    "масло": "yog'", "сахар": "shakar", "мука": "un",
-    "одежд": "kiyim", "обувь": "poyabzal", "топлив": "yoqilg'i",
-    "ао ": "AJ ", "ооо ": "MChJ ", "мп ": "MP ",
-    "г ": "sh.", "ул.": "ko'ch.", "обл.": "vil.",
+    # Asosiy so'zlar
+    "гипс": "gips", "цемент": "sement", "бетон": "beton", "мебель": "mebel",
+    "стол": "stol", "стул": "stul", "шкаф": "shkaf", "компьютер": "kompyuter",
+    "ноутбук": "noutbuk", "принтер": "printer", "монитор": "monitor",
+    
+    # Tashkilot turlari
+    "ао ": "AJ ", "ооо ": "MChJ ", "мп ": "MP ", "гуп ": "DUK ",
+    
+    # Manzillar
+    "г.": "sh.", "ул.": "ko'ch.", "обл.": "vil.", "район": "tumani", "город": "shahar",
+    
+    # Qurilish va materiallar
+    "кирпич": "g'isht", "песок": "qum", "щебень": "shag'al", "арматура": "armatura",
+    "труба": "quvur", "доска": "taxta", "фанера": "fanera", "краска": "bo'yoq",
+    "лак": "lak", "металл": "metall", "сталь": "po'lat", "калий": "kaliy",
+    "хлористый": "xlorli", "завод": "zavod", "фабрика": "fabrika",
+    "технический": "texnik", "вторичн": "ikkinchi darajali", "необогащ": "boyitilmagan",
+    "серый": "kulrang", "селективной": "selektiv", "добычи": "qazib olingan",
+    "молотая": "maydalangan", "сера": "oltingugurt", "формалин": "formalin",
+    
+    # Ofis va kanselyariya
+    "офис": "ofis", "бумаг": "qog'oz", "ручка": "ruchka", "канцеляр": "kanselyariya",
+    
+    # Tozalash va gigiena
+    "мыло": "sovun", "шампунь": "shampun", "порошок": "kukun", "дезинфекция": "dezinfeksiya",
+    "маска": "maska", "перчатк": "qo'lqop", "шприц": "shprits", "лекарств": "dori",
+    
+    # Oziq-ovqat
+    "продукт": "mahsulot", "молоко": "sut", "хлеб": "non", "масло": "yog'",
+    "сахар": "shakar", "мука": "un", "мясо": "go'sht",
+    
+    # Kiyim va transport
+    "одежд": "kiyim", "обувь": "poyabzal", "форма": "forma",
+    "топлив": "yoqilg'i", "бензин": "benzin", "дизель": "dizel", "машина": "mashina",
+    "автомобиль": "avtomobil", "запасн": "zaxira", "част": "qism"
 }
 
 def translate_title(title):
+    """Ruscha nomni o'zbekchaga tarjima qilish"""
     result = title.lower()
     for ru, uz in TRANSLATIONS.items():
         result = result.replace(ru, uz)
@@ -41,22 +67,20 @@ def translate_title(title):
 VAT_RATE = 0.12
 COMMISSION_RATE = 0.015
 GUARANTEE_RATE = 0.05
-LOGISTICS = 300000
+LOGISTICS = 150000 # Kichik lotlar uchun logistika kamaytirildi
 BROKER_FEE = 0.02
 PROFIT = 0.15
 
 # ═══════════════════════════════════════════════════════════
-# 🎯 KALIT SO'ZLAR (KENGAYTIRILGAN)
+# 🎯 KALIT SO'ZLAR
 # ═══════════════════════════════════════════════════════════
 KEYWORDS = [
-    "gips", "sement", "mebel", "stol", "stul", "kompyuter",
-    "noutbuk", "printer", "ofis", "qog'oz", "mahsulot",
-    "non", "sut", "yog'", "shakar", "un", "kiyim", "poyabzal",
-    "dori", "maska", "qo'lqop", "tozalash", "sovun",
-    "гипс", "цемент", "мебель", "стол", "стул", "шкаф",
-    "компьютер", "ноутбук", "принтер", "офис", "бумаг",
-    "продукт", "молоко", "хлеб", "масло", "сахар", "мука",
-    "одежд", "обувь", "топлив", "медицин"
+    "gips", "sement", "mebel", "stol", "stul", "kompyuter", "noutbuk", "printer",
+    "ofis", "qog'oz", "ruchka", "kanselyariya", "mahsulot", "non", "sut", "yog'",
+    "kiyim", "poyabzal", "dori", "maska", "qo'lqop", "tozalash", "sovun",
+    "гипс", "цемент", "мебель", "стол", "стул", "шкаф", "компьютер", "ноутбук",
+    "принтер", "офис", "бумаг", "ручка", "продукт", "молоко", "хлеб", "масло",
+    "одежд", "обувь", "топлив", "медицин", "мыло", "шампунь", "дезинфекция"
 ]
 
 # ═══════════════════════════════════════════════════════════
@@ -64,7 +88,7 @@ KEYWORDS = [
 # ═══════════════════════════════════════════════════════════
 def send_msg(text):
     url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
-    data = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML"}
+    data = {"chat_id": ADMIN_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
     try:
         r = requests.post(url, data=data, timeout=15)
         print(f"Telegram: {r.status_code}")
@@ -87,8 +111,7 @@ def get_price(text):
 # ⭐ REYTING
 # ═══════════════════════════════════════════════════════════
 def calc_rating(price, market):
-    if price <= 0 or market <= 0:
-        return 1
+    if price <= 0 or market <= 0: return 1
     percent = ((market - price) / price) * 100
     if percent >= 30: return 5
     if percent >= 20: return 4
@@ -108,39 +131,31 @@ def safe_get(url):
     try:
         time.sleep(2)
         r = requests.get(url, headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            return r.text
-    except:
-        pass
+        if r.status_code == 200: return r.text
+    except: pass
     return None
 
 def scrape_uzex():
     print("🔍 UzEx.uz tekshirilmoqda...")
     html = safe_get("https://uzex.uz/Trade/OffersSumNew")
-    if not html:
-        return []
+    if not html: return []
     
     soup = BeautifulSoup(html, "html.parser")
     table = soup.find("table")
-    if not table:
-        return []
+    if not table: return []
     
     lots = []
     for row in table.find_all("tr")[1:]:
         cells = row.find_all("td")
-        if len(cells) < 8:
-            continue
+        if len(cells) < 8: continue
         link = cells[1].find("a")
-        if not link:
-            continue
+        if not link: continue
         
         title = link.get_text(strip=True)
-        if not any(kw in title.lower() for kw in KEYWORDS):
-            continue
+        if not any(kw in title.lower() for kw in KEYWORDS): continue
         
         price = get_price(cells[5].get_text())
-        if price <= 0 or price > MAX_BUDGET:
-            continue
+        if price <= 0 or price > MAX_BUDGET: continue
         
         lots.append({
             "id": cells[0].get_text(strip=True),
@@ -164,54 +179,41 @@ def save_to_json(lots):
         "last_updated": datetime.now(UZBEK_TZ).strftime("%Y-%m-%d %H:%M:%S"),
         "total_scanned": len(lots)
     }
-    
     for lot in lots:
         price = lot["price"]
         market = price * 1.3
         rating = calc_rating(price, market)
         data["lots"].append({
-            "id": lot["id"],
-            "title": lot["title_uz"],
-            "price": price,
-            "market_price": market,
-            "location": lot["location"],
-            "date": lot["date"],
-            "url": lot["url"],
-            "source": lot["source"],
-            "rating": rating,
-            "profit_percent": ((market - price) / price * 100) if price > 0 else 0
+            "id": lot["id"], "title": lot["title_uz"], "price": price,
+            "market_price": market, "location": lot["location"],
+            "date": lot["date"], "url": lot["url"], "source": lot["source"],
+            "rating": rating, "profit_percent": ((market - price) / price * 100) if price > 0 else 0
         })
-    
     os.makedirs("data", exist_ok=True)
     with open("data/lots.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"✅ {len(lots)} ta lot saqlandi")
 
 # ═══════════════════════════════════════════════════════════
 # 📊 EKSPERT HISOBOT
 # ═══════════════════════════════════════════════════════════
 def format_lot(lot):
     price = lot["price"]
-    
     vat = price * VAT_RATE
     comm = price * COMMISSION_RATE
     guar = price * GUARANTEE_RATE
     broker = price * BROKER_FEE
     total = vat + comm + guar + broker + LOGISTICS
     
-    market = price * 1.3 if price > 0 else 0
+    market = price * 1.3
     max_bid = market - total - (market * PROFIT)
     profit_amount = market - max_bid - total
     
     rating = calc_rating(price, market)
     stars = "⭐" * rating + "☆" * (5 - rating)
     
-    if rating >= 4 and price <= MAX_BUDGET:
-        rec = "🟢 KIRISH TAVSIYA QILINADI"
-    elif rating >= 3:
-        rec = "🟡 KO'RIB CHIQISH MUMKIN"
-    else:
-        rec = "🔴 TAVSIYA QILINMAYDI"
+    if rating >= 4: rec = "🟢 KIRISH TAVSIYA QILINADI"
+    elif rating >= 3: rec = "🟡 KO'RIB CHIQISH MUMKIN"
+    else: rec = "🔴 TAVSIYA QILINMAYDI"
     
     now_uz = datetime.now(UZBEK_TZ).strftime("%Y-%m-%d %H:%M:%S")
     
