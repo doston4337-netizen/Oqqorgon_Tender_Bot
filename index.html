@@ -1,115 +1,176 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oqqqorgon Tender Bot - Eng Yaxshi Lotlar</title>
+    <title>Oqqqorgon Tender Bot - Statistika</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
             <h1>🏆 Oqqqorgon Tender Bot</h1>
-            <p>Eng yaxshi tender lotlari - avtomatik tahlil</p>
+            <p>Professional tender tahlil tizimi</p>
         </header>
         
+        <!-- Statistika -->
         <div class="stats">
             <div class="stat-card">
                 <h3>📊 Jami lotlar</h3>
                 <p id="total-lots">0</p>
             </div>
             <div class="stat-card">
-                <h3>⭐ Eng yaxshi</h3>
-                <p id="best-lots">0</p>
+                <h3>✅ Yutilgan</h3>
+                <p id="won-lots">0</p>
             </div>
             <div class="stat-card">
-                <h3>🕐 Oxirgi yangilash</h3>
-                <p id="last-update">-</p>
+                <h3>❌ Yutqazilgan</h3>
+                <p id="lost-lots">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>💰 Jami foyda</h3>
+                <p id="total-profit">0 so'm</p>
             </div>
         </div>
         
-        <div class="filters">
-            <button onclick="filterLots('all')">Barchasi</button>
-            <button onclick="filterLots(5)">⭐⭐⭐⭐⭐</button>
-            <button onclick="filterLots(4)">⭐⭐⭐⭐</button>
-            <button onclick="filterLots(3)">⭐⭐⭐</button>
+        <!-- Xarajatlar hisoboti -->
+        <div class="expenses-report">
+            <h2>📊 Xarajatlar Hisoboti</h2>
+            <div class="expense-grid">
+                <div class="expense-item">
+                    <span class="label">QQS (12%):</span>
+                    <span class="value" id="total-vat">0 so'm</span>
+                </div>
+                <div class="expense-item">
+                    <span class="label">Komissiya (1.5%):</span>
+                    <span class="value" id="total-commission">0 so'm</span>
+                </div>
+                <div class="expense-item">
+                    <span class="label">Kafolat (5%):</span>
+                    <span class="value" id="total-guarantee">0 so'm</span>
+                </div>
+                <div class="expense-item">
+                    <span class="label">Vositachilik (2%):</span>
+                    <span class="value" id="total-broker">0 so'm</span>
+                </div>
+                <div class="expense-item">
+                    <span class="label">Logistika:</span>
+                    <span class="value" id="total-logistics">0 so'm</span>
+                </div>
+                <div class="expense-item total">
+                    <span class="label">JAMI XARAJAT:</span>
+                    <span class="value" id="total-expenses">0 so'm</span>
+                </div>
+            </div>
         </div>
         
-        <div id="lots-container" class="lots-grid">
-            <!-- Lotlar shu yerga yuklanadi -->
+        <!-- Lotlar ro'yxati -->
+        <div class="lots-section">
+            <h2>📋 Qatnashgan Lotlar</h2>
+            <div id="lots-container">
+                <p class="loading">Lotlar yuklanmoqda...</p>
+            </div>
+        </div>
+        
+        <!-- Boshlang'ich maslahatlar -->
+        <div class="tips-section">
+            <h2>📚 Boshlang'ich Maslahatlar</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h3>1️⃣ Kichik lotlardan boshlang</h3>
+                    <p>2-10 mln so'mlik lotlar bilan tajriba orttiring</p>
+                </div>
+                <div class="tip-card">
+                    <h3>2️⃣ Hujjatlarni tayyorlang</h3>
+                    <p>ERI, YATT guvohnomasi, bank hisob raqami</p>
+                </div>
+                <div class="tip-card">
+                    <h3>3️⃣ Zakalatni hisoblang</h3>
+                    <p>Lot narxining 5% - yutmasangiz qaytadi</p>
+                </div>
+                <div class="tip-card">
+                    <h3>4️⃣ 684-qonunga rioya qiling</h3>
+                    <p>Faqat haqiqiy hujjatlar, muddatni buzmaslik</p>
+                </div>
+            </div>
         </div>
     </div>
     
     <script>
-        let allLots = [];
-        
-        async function loadLots() {
+        async function loadData() {
             try {
-                const response = await fetch('data/lots.json');
-                const data = await response.json();
-                allLots = data.lots;
+                // Lotlar ma'lumotlari
+                const lotsResponse = await fetch('data/lots.json');
+                const lotsData = await lotsResponse.json();
                 
-                document.getElementById('total-lots').textContent = data.total_scanned;
-                document.getElementById('last-update').textContent = data.last_updated;
+                // Statistika
+                const statsResponse = await fetch('data/statistics.json');
+                const statsData = await statsResponse.json();
                 
-                const bestLots = allLots.filter(l => l.rating >= 4).length;
-                document.getElementById('best-lots').textContent = bestLots;
+                // Statistika yangilash
+                document.getElementById('total-lots').textContent = statsData.total_participated || 0;
+                document.getElementById('won-lots').textContent = statsData.total_won || 0;
+                document.getElementById('lost-lots').textContent = statsData.total_lost || 0;
+                document.getElementById('total-profit').textContent = (statsData.total_profit || 0).toLocaleString() + " so'm";
                 
-                displayLots(allLots);
+                // Xarajatlar hisoboti
+                const totalExpenses = statsData.total_expenses || 0;
+                document.getElementById('total-expenses').textContent = totalExpenses.toLocaleString() + " so'm";
+                document.getElementById('total-vat').textContent = (totalExpenses * 0.12).toLocaleString() + " so'm";
+                document.getElementById('total-commission').textContent = (totalExpenses * 0.015).toLocaleString() + " so'm";
+                document.getElementById('total-guarantee').textContent = (totalExpenses * 0.05).toLocaleString() + " so'm";
+                document.getElementById('total-broker').textContent = (totalExpenses * 0.02).toLocaleString() + " so'm";
+                document.getElementById('total-logistics').textContent = "300,000 so'm";
+                
+                // Lotlar ro'yxati
+                const container = document.getElementById('lots-container');
+                const lots = lotsData.lots || [];
+                
+                if (lots.length === 0) {
+                    container.innerHTML = '<p class="no-lots">Hozircha lotlar yo\'q</p>';
+                    return;
+                }
+                
+                lots.sort((a, b) => b.rating - a.rating);
+                
+                let html = '<div class="lots-grid">';
+                lots.forEach(lot => {
+                    const stars = '⭐'.repeat(lot.rating || 1);
+                    const status = lot.result === 'won' ? '✅ Yutildi' : 
+                                  lot.result === 'lost' ? '❌ Yutqazildi' : '⏳ Kutilmoqda';
+                    
+                    html += `
+                        <div class="lot-card">
+                            <div class="lot-header">
+                                <span class="rating">${stars}</span>
+                                <span class="status">${status}</span>
+                            </div>
+                            <h3>${lot.title}</h3>
+                            <div class="lot-info">
+                                <div class="price">
+                                    <span class="label">Narx:</span>
+                                    <span class="value">${(lot.price || 0).toLocaleString()} so'm</span>
+                                </div>
+                                <div class="profit">
+                                    <span class="label">Foyda:</span>
+                                    <span class="value">${(lot.profit_percent || 0).toFixed(1)}%</span>
+                                </div>
+                            </div>
+                            <div class="location">📍 ${lot.location || ''}</div>
+                            <a href="${lot.url}" target="_blank" class="btn">Batafsil</a>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+                
             } catch (error) {
                 console.error('Xatolik:', error);
             }
         }
         
-        function displayLots(lots) {
-            const container = document.getElementById('lots-container');
-            container.innerHTML = '';
-            
-            if (lots.length === 0) {
-                container.innerHTML = '<p class="no-lots">Lotlar topilmadi</p>';
-                return;
-            }
-            
-            lots.sort((a, b) => b.rating - a.rating);
-            
-            lots.forEach(lot => {
-                const stars = '⭐'.repeat(lot.rating);
-                const card = document.createElement('div');
-                card.className = 'lot-card';
-                card.innerHTML = `
-                    <div class="lot-header">
-                        <span class="rating">${stars}</span>
-                        <span class="lot-id">#${lot.id}</span>
-                    </div>
-                    <h3>${lot.title}</h3>
-                    <div class="lot-info">
-                        <div class="price">
-                            <span class="label">Tender narxi:</span>
-                            <span class="value">${lot.price.toLocaleString()} so'm</span>
-                        </div>
-                        <div class="profit">
-                            <span class="label">Foyda:</span>
-                            <span class="value">${lot.profit_percent.toFixed(1)}%</span>
-                        </div>
-                    </div>
-                    <div class="location">📍 ${lot.location}</div>
-                    <div class="date">📅 ${lot.date}</div>
-                    <a href="${lot.url}" target="_blank" class="btn">Batafsil ko'rish</a>
-                `;
-                container.appendChild(card);
-            });
-        }
-        
-        function filterLots(rating) {
-            if (rating === 'all') {
-                displayLots(allLots);
-            } else {
-                const filtered = allLots.filter(l => l.rating === rating);
-                displayLots(filtered);
-            }
-        }
-        
-        loadLots();
+        loadData();
     </script>
 </body>
 </html>
