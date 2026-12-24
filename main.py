@@ -1,3 +1,4 @@
+
 import os
 import json
 import requests
@@ -10,52 +11,25 @@ from datetime import datetime, timedelta, timezone
 # ═══════════════════════════════════════════════════════════
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = os.getenv("ADMIN_ID")
-MAX_BUDGET = int(os.getenv("MAX_BUDGET", "7000000")) # 7 million
+MAX_BUDGET = int(os.getenv("MAX_BUDGET", "7000000"))
 UZBEK_TZ = timezone(timedelta(hours=5))
 
 # ═══════════════════════════════════════════════════════════
-# 📖 KENGAYTIRILGAN TARJIMA LUG'ATI
+# 📖 TARJIMA LUG'ATI
 # ═══════════════════════════════════════════════════════════
 TRANSLATIONS = {
-    # Asosiy so'zlar
-    "гипс": "gips", "цемент": "sement", "бетон": "beton", "мебель": "mebel",
-    "стол": "stol", "стул": "stul", "шкаф": "shkaf", "компьютер": "kompyuter",
-    "ноутбук": "noutbuk", "принтер": "printer", "монитор": "monitor",
-    
-    # Tashkilot turlari
-    "ао ": "AJ ", "ооо ": "MChJ ", "мп ": "MP ", "гуп ": "DUK ",
-    
-    # Manzillar
-    "г.": "sh.", "ул.": "ko'ch.", "обл.": "vil.", "район": "tumani", "город": "shahar",
-    
-    # Qurilish va materiallar
-    "кирпич": "g'isht", "песок": "qum", "щебень": "shag'al", "арматура": "armatura",
-    "труба": "quvur", "доска": "taxta", "фанера": "fanera", "краска": "bo'yoq",
-    "лак": "lak", "металл": "metall", "сталь": "po'lat", "калий": "kaliy",
-    "хлористый": "xlorli", "завод": "zavod", "фабрика": "fabrika",
-    "технический": "texnik", "вторичн": "ikkinchi darajali", "необогащ": "boyitilmagan",
-    "серый": "kulrang", "селективной": "selektiv", "добычи": "qazib olingan",
-    "молотая": "maydalangan", "сера": "oltingugurt", "формалин": "formalin",
-    
-    # Ofis va kanselyariya
-    "офис": "ofis", "бумаг": "qog'oz", "ручка": "ruchka", "канцеляр": "kanselyariya",
-    
-    # Tozalash va gigiena
-    "мыло": "sovun", "шампунь": "shampun", "порошок": "kukun", "дезинфекция": "dezinfeksiya",
-    "маска": "maska", "перчатк": "qo'lqop", "шприц": "shprits", "лекарств": "dori",
-    
-    # Oziq-ovqat
-    "продукт": "mahsulot", "молоко": "sut", "хлеб": "non", "масло": "yog'",
-    "сахар": "shakar", "мука": "un", "мясо": "go'sht",
-    
-    # Kiyim va transport
-    "одежд": "kiyim", "обувь": "poyabzal", "форма": "forma",
-    "топлив": "yoqilg'i", "бензин": "benzin", "дизель": "dizel", "машина": "mashina",
-    "автомобиль": "avtomobil", "запасн": "zaxira", "част": "qism"
+    "гипс": "gips", "цемент": "sement", "бетон": "beton",
+    "мебель": "mebel", "стол": "stol", "стул": "stul", "шкаф": "shkaf",
+    "компьютер": "kompyuter", "ноутбук": "noutbuk", "принтер": "printer",
+    "офис": "ofis", "бумаг": "qog'oz", "ручка": "ruchka",
+    "продукт": "mahsulot", "молоко": "sut", "хлеб": "non",
+    "масло": "yog'", "сахар": "shakar", "мука": "un",
+    "одежд": "kiyim", "обувь": "poyabzal", "топлив": "yoqilg'i",
+    "ао ": "AJ ", "ооо ": "MChJ ", "мп ": "MP ",
+    "г.": "sh.", "ул.": "ko'ch.", "обл.": "vil.",
 }
 
 def translate_title(title):
-    """Ruscha nomni o'zbekchaga tarjima qilish"""
     result = title.lower()
     for ru, uz in TRANSLATIONS.items():
         result = result.replace(ru, uz)
@@ -67,7 +41,7 @@ def translate_title(title):
 VAT_RATE = 0.12
 COMMISSION_RATE = 0.015
 GUARANTEE_RATE = 0.05
-LOGISTICS = 150000 # Kichik lotlar uchun logistika kamaytirildi
+LOGISTICS = 150000
 BROKER_FEE = 0.02
 PROFIT = 0.15
 
@@ -75,12 +49,12 @@ PROFIT = 0.15
 # 🎯 KALIT SO'ZLAR
 # ═══════════════════════════════════════════════════════════
 KEYWORDS = [
-    "gips", "sement", "mebel", "stol", "stul", "kompyuter", "noutbuk", "printer",
-    "ofis", "qog'oz", "ruchka", "kanselyariya", "mahsulot", "non", "sut", "yog'",
-    "kiyim", "poyabzal", "dori", "maska", "qo'lqop", "tozalash", "sovun",
-    "гипс", "цемент", "мебель", "стол", "стул", "шкаф", "компьютер", "ноутбук",
-    "принтер", "офис", "бумаг", "ручка", "продукт", "молоко", "хлеб", "масло",
-    "одежд", "обувь", "топлив", "медицин", "мыло", "шампунь", "дезинфекция"
+    "gips", "sement", "mebel", "stol", "stul", "kompyuter",
+    "noutbuk", "printer", "ofis", "qog'oz", "ruchka", "mahsulot",
+    "non", "sut", "yog'", "kiyim", "poyabzal", "dori", "maska",
+    "гипс", "цемент", "мебель", "стол", "стул", "шкаф",
+    "компьютер", "ноутбук", "принтер", "офис", "бумаг",
+    "продукт", "молоко", "хлеб", "масло", "одежд", "обувь"
 ]
 
 # ═══════════════════════════════════════════════════════════
@@ -136,6 +110,7 @@ def safe_get(url):
     return None
 
 def scrape_uzex():
+    """Asosiy sahifadan lotlar ro'yxatini olish"""
     print("🔍 UzEx.uz tekshirilmoqda...")
     html = safe_get("https://uzex.uz/Trade/OffersSumNew")
     if not html: return []
@@ -157,6 +132,9 @@ def scrape_uzex():
         price = get_price(cells[5].get_text())
         if price <= 0 or price > MAX_BUDGET: continue
         
+        href = link.get("href", "")
+        full_url = "https://uzex.uz" + href if href.startswith("/") else href
+        
         lots.append({
             "id": cells[0].get_text(strip=True),
             "title_ru": title,
@@ -164,11 +142,49 @@ def scrape_uzex():
             "price": price,
             "location": cells[7].get_text(strip=True)[:100],
             "date": cells[8].get_text(strip=True)[:50],
-            "url": "https://uzex.uz" + link.get("href", "") if link.get("href", "").startswith("/") else link.get("href", ""),
+            "url": full_url,
             "source": "UzEx Birjasi"
         })
-    print(f"  ✅ {len(lots)} ta lot")
+    print(f"  ✅ {len(lots)} ta lot topildi")
     return lots
+
+def get_lot_details(url):
+    """Lot sahifasidan to'liq ma'lumot olish (kontaktlar, hujjatlar)"""
+    print(f"  📋 Lot tafsilotlari olinmoqda: {url}")
+    html = safe_get(url)
+    if not html:
+        return {"contact": "Topilmadi", "specs": "Topilmadi", "documents": []}
+    
+    soup = BeautifulSoup(html, "html.parser")
+    
+    # Kontakt ma'lumotlarini qidirish
+    contact = "Topilmadi"
+    for tag in soup.find_all(['a', 'span', 'div']):
+        text = tag.get_text(strip=True)
+        if '+998' in text or 'tel:' in text.lower():
+            contact = text
+            break
+    
+    # Spetsifikatsiya
+    specs = ""
+    for p in soup.find_all('p'):
+        text = p.get_text(strip=True)
+        if len(text) > 20 and len(text) < 500:
+            specs = text[:300]
+            break
+    
+    # Kerakli hujjatlar
+    documents = []
+    for li in soup.find_all('li'):
+        text = li.get_text(strip=True)
+        if len(text) > 10 and len(text) < 200:
+            documents.append(text[:100])
+    
+    return {
+        "contact": contact,
+        "specs": specs,
+        "documents": documents[:5]
+    }
 
 # ═══════════════════════════════════════════════════════════
 # 💾 JSON GA SAQLASH
@@ -194,9 +210,9 @@ def save_to_json(lots):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 # ═══════════════════════════════════════════════════════════
-# 📊 EKSPERT HISOBOT
+# 📊 TO'LIQ EKSPERT HISOBOT
 # ═══════════════════════════════════════════════════════════
-def format_lot(lot):
+def format_full_lot(lot, details):
     price = lot["price"]
     vat = price * VAT_RATE
     comm = price * COMMISSION_RATE
@@ -217,6 +233,17 @@ def format_lot(lot):
     
     now_uz = datetime.now(UZBEK_TZ).strftime("%Y-%m-%d %H:%M:%S")
     
+    # Kontaktlar
+    contact_text = f"📞 <b>Kontakt:</b> {details['contact']}\n" if details['contact'] != "Topilmadi" else ""
+    
+    # Spetsifikatsiya
+    specs_text = f"📋 <b>Spetsifikatsiya:</b> {details['specs'][:200]}\n" if details['specs'] else ""
+    
+    # Hujjatlar
+    docs_text = ""
+    if details['documents']:
+        docs_text = "📄 <b>Kerakli hujjatlar:</b>\n" + "\n".join([f"  • {d}" for d in details['documents'][:3]]) + "\n"
+    
     msg = f"""
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {rec}
@@ -230,7 +257,7 @@ def format_lot(lot):
 💰 Tender narxi: {price:,.0f} so'm
 📍 Manzil: {lot['location'] or "Ko'rsatilmagan"}
 📅 Sana: {lot['date'] or now_uz}
-
+{contact_text}{specs_text}{docs_text}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📊 <b>BARCHA XARAJATLAR:</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -247,6 +274,7 @@ def format_lot(lot):
 📈 Bozor narxi: {market:,.0f} so'm
 💵 <b>Maksimal taklif:</b> {max_bid:,.0f} so'm
 🎯 <b>Sof foyda:</b> {profit_amount:,.0f} so'm
+📊 Foyda foizi: {((market-price)/price*100):.1f}%
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ⚖️ <b>684-SON QONUN:</b>
@@ -267,15 +295,15 @@ def format_lot(lot):
 def main():
     now_uz = datetime.now(UZBEK_TZ).strftime("%Y-%m-%d %H:%M:%S")
     print("=" * 60)
-    print(f"🤖 EKSPERT BOT: {now_uz}")
+    print(f"🤖 TO'LIQ EKSPERT BOT: {now_uz}")
     print(f"💰 Byudjet: {MAX_BUDGET:,} so'm")
     print("=" * 60)
     
     send_msg(
-        f"🤖 <b>EKSPERT TENDER BOT</b>\n\n"
+        f"🤖 <b>TO'LIQ EKSPERT TENDER BOT</b>\n\n"
         f"🕐 Vaqt: {now_uz} (Toshkent)\n"
         f"💰 Byudjet: {MAX_BUDGET:,} so'm\n"
-        f"🔍 Kengaytirilgan qidiruv...\n\n"
+        f"🔍 Lotlar qidirilmoqda...\n\n"
         f"⏳ Kutilmoqda..."
     )
     
@@ -293,11 +321,12 @@ def main():
     
     save_to_json(lots)
     
-    best = [l for l in lots if calc_rating(l["price"], l["price"] * 1.3) >= 4]
+    # Eng yaxshi lotlarni tanlash
+    best = [l for l in lots if calc_rating(l["price"], l["price"] * 1.3) >= 3]
     best.sort(key=lambda x: x["price"] * 0.3, reverse=True)
     
     if best:
-        msg = f"🏆 <b>ENG YAXSHI LOTLAR ({len(best)} ta)</b>\n\n"
+        msg = f"🏆 <b>TOPILGAN LOTLAR ({len(best)} ta)</b>\n\n"
         for i, lot in enumerate(best[:5], 1):
             rating = calc_rating(lot["price"], lot["price"] * 1.3)
             stars = "⭐" * rating
@@ -308,10 +337,12 @@ def main():
         msg += f"\n🕐 {now_uz} (Toshkent)"
         send_msg(msg)
     
-    for lot in lots[:3]:
-        msg = format_lot(lot)
+    # Har bir lot uchun to'liq ma'lumot olish
+    for lot in best[:3]:
+        details = get_lot_details(lot["url"])
+        msg = format_full_lot(lot, details)
         send_msg(msg)
-        time.sleep(2)
+        time.sleep(3)
     
     print("\n✅ BOT TUGATDI")
 
